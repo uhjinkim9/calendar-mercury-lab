@@ -5,6 +5,7 @@ export type {
   CalendarTheme,
   CalendarView,
   CellClickPayload,
+  DayCellContext,
   DropdownAction,
   DropdownActionPayload,
   Holiday,

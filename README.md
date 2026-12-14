@@ -59,6 +59,8 @@ export default function Page() {
 | `fetchHolidays`    | `(year, month) => Promise<Holiday[]>`  | 커스텀 공휴일 로더                       |
 | `theme`            | `CalendarTheme`                        | CSS 변수 오버라이드 객체                 |
 | `showLunar`        | `boolean`                              | 월간 뷰 셀에 음력 날짜 표시 (기본 false) |
+| `getDayClassName` | `(day: DayCellContext) => string \| undefined` | 월간 날짜 셀에 CSS 클래스 추가 |
+| `renderDayContent` | `(day: DayCellContext) => ReactNode` | 월간 날짜 셀에 콘텐츠 추가 |
 | `onCellClick`      | `(payload) => void`                    | 날짜 셀 클릭 콜백                        |
 | `onDropdownAction` | `(payload) => void`                    | 드롭다운 액션 콜백                       |
 | `onEventClick`     | `(event) => void`                      | 이벤트 칩 클릭 콜백                      |
@@ -72,6 +74,30 @@ export default function Page() {
 
 ```tsx
 <KoreanCalendar view="month" />
+```
+
+### 월간 날짜별 배경과 마커 (v0.1.9)
+
+두 콜백은 이전·다음 달의 날짜에도 호출됩니다. 패키지에서 내보내는 `DayCellContext`에는
+`date`(현지 YYYY-MM-DD), `dayOfWeek`(일요일 0), `isCurrentMonth`, `isToday`,
+`isMobile`, `holiday`, 필터 적용 후의 `events`가 있습니다.
+추가 콘텐츠는 날짜·음력·공휴일 아래, 기본 일정이나 모바일 색상 칩 위에 표시됩니다.
+
+```tsx
+<KoreanCalendar
+  view="month"
+  currentDate="2026-12-01"
+  getDayClassName={({ date }) =>
+    date >= "2026-12-12" && date <= "2026-12-16" ? "in-range" : undefined
+  }
+  renderDayContent={({ date }) =>
+    date === "2026-12-14" ? <span aria-label="예상일">◌</span> : null
+  }
+/>
+```
+
+```css
+.kc-day-cell.in-range { background: #ffe4e6; }
 ```
 
 ### 다중 캘린더 + 이벤트

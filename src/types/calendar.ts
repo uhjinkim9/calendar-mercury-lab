@@ -92,6 +92,18 @@ export interface CalendarTheme {
 
 // ─── Main Props ──────────────────────────────────────────────────────────────
 
+export interface DayCellContext {
+  /** Local YYYY-MM-DD, including adjacent months. */
+  date: string;
+  dayOfWeek: number; // 0 (Sunday) to 6 (Saturday)
+  isCurrentMonth: boolean;
+  isToday: boolean;
+  isMobile: boolean;
+  holiday?: Holiday;
+  /** Events after calendar visibility filtering. */
+  events: readonly CalendarEvent[];
+}
+
 export interface KoreanCalendarProps {
   /** Initial view mode */
   view?: CalendarView;
@@ -120,6 +132,11 @@ export interface KoreanCalendarProps {
     payload: CellClickPayload,
     close: () => void,
   ) => React.ReactNode;
+
+  /** Append CSS classes to the month cell without replacing its built-in classes. */
+  getDayClassName?: (day: DayCellContext) => string | undefined;
+  /** Insert content before the default month cell events. */
+  renderDayContent?: (day: DayCellContext) => React.ReactNode;
 
   /** Show Korean lunar date in month-view cells */
   showLunar?: boolean;

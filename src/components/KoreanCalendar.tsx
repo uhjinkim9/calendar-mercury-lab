@@ -454,7 +454,7 @@ function MobilePanel({
 
 // ─── Month View ───────────────────────────────────────────────────────────────
 
-interface MonthViewProps {
+interface MonthViewProps extends Pick<KoreanCalendarProps, "getDayClassName" | "renderDayContent"> {
   year: number;
   month: number;
   today: string;
@@ -491,6 +491,8 @@ function MonthView({
   onEventClick,
   onMoreClick,
   showLunar,
+  getDayClassName,
+  renderDayContent,
   isMobile,
 }: MonthViewProps) {
   const grid = useMemo(() => getMonthGrid(year, month, 0), [year, month]);
@@ -526,6 +528,17 @@ function MonthView({
           if (isToday) cellClass += " kc-day-cell--today";
           if (dow === 0) cellClass += " kc-day-cell--sunday";
           if (dow === 6) cellClass += " kc-day-cell--saturday";
+          const day = {
+            date: dateStr,
+            dayOfWeek: dow,
+            isCurrentMonth,
+            isToday,
+            isMobile: !!isMobile,
+            holiday,
+            events: dayEvents,
+          };
+          const extraClass = getDayClassName?.(day);
+          if (extraClass) cellClass += " " + extraClass;
 
           return (
             <div
@@ -573,6 +586,7 @@ function MonthView({
                   {holiday.name}
                 </div>
               )}
+              {renderDayContent?.(day)}
               {isMobile ? (
                 // Group events by color → dot + count per group
                 (() => {
@@ -1007,6 +1021,8 @@ export function KoreanCalendar({
   onDropdownAction,
   onEventClick,
   renderDropdown,
+  getDayClassName,
+  renderDayContent,
   showLunar = false,
   className = "",
 }: KoreanCalendarProps) {
@@ -1097,8 +1113,11 @@ export function KoreanCalendar({
     const next = new Date(currentDate);
     if (view === "day") next.setDate(next.getDate() + delta);
     else if (view === "week") next.setDate(next.getDate() + 7 * delta);
-    else if (view === "month") next.setMonth(next.getMonth() + delta);
-    else next.setFullYear(next.getFullYear() + delta);
+    else if (view === "month") {
+      // Clamp the day before it can overflow into a second month.
+      const lastDay = new Date(next.getFullYear(), next.getMonth() + delta + 1, 0);
+      next.setMonth(next.getMonth() + delta, Math.min(next.getDate(), lastDay.getDate()));
+    } else next.setFullYear(next.getFullYear() + delta);
     setCurrentDate(next);
     onNavigate?.(toDateString(next));
   }
@@ -1254,6 +1273,8 @@ export function KoreanCalendar({
             setEventListPopover({ date, events: evs, clientX: x, clientY: y })
           }
           showLunar={showLunar}
+          getDayClassName={getDayClassName}
+          renderDayContent={renderDayContent}
           isMobile={isMobile}
         />
       )}
